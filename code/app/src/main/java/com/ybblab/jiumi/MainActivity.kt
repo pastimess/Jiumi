@@ -11,7 +11,7 @@ import android.os.Build
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
+import androidx.core.view.WindowCompat
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.getValue
@@ -96,7 +96,8 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) requestRoute(intent)
-        enableEdgeToEdge()
+        // AndroidX compatibility implementation uses legacy window flags on API 29 and below.
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         // An install paired before setup existed has nothing left to set up.
         if (controller.isPaired) preferences.finishSetup()
         // While the app is on screen, every page follows a running session as it records.
