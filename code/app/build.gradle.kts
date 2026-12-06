@@ -21,7 +21,7 @@ android {
 
     defaultConfig {
         applicationId = "com.ybblab.jiumi"
-        minSdk = 30
+        minSdk = 29
         targetSdk = 35
         ndk { abiFilters += "arm64-v8a" }
         versionCode = 18
