@@ -56,6 +56,9 @@ AGENTS.md
 # Maintainer-only release notes, tests and posters from real device records
 /CHANGELOG.zh.md
 /code/**/src/test/
+# Keep the Android 10 access-policy regression tests in the public CI suite.
+!/code/app/src/test/
+!/code/app/src/test/**
 /code/third_party/libadb/tests/
 /code/images/promo-*.webp
 /docs/images/promo-*.webp
