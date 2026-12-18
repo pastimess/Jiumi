@@ -136,8 +136,13 @@ data class AppProfile(
             val sizes = apks.map { runCatching { java.io.File(it).length().takeIf { n -> n > 0 } }.getOrNull() }
             val signers = signers(base)
             val installer = runCatching {
-                val info = pm.getInstallSourceInfo(pkg)
-                info.installingPackageName ?: info.initiatingPackageName ?: info.originatingPackageName
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+                    val info = pm.getInstallSourceInfo(pkg)
+                    info.installingPackageName ?: info.initiatingPackageName ?: info.originatingPackageName
+                } else {
+                    @Suppress("DEPRECATION")
+                    pm.getInstallerPackageName(pkg)
+                }
             }.getOrNull()?.takeIf { it.isNotBlank() }
             return AppProfile(
                 pkg = pkg,
