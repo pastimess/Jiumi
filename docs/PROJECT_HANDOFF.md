@@ -18,6 +18,7 @@ Deliver a complete, installable Jiumi Android app that supports Android 10 (API 
 - Added SDK-aware filtering for access-method settings.
 - Guarded Android 11 PackageManager install-source APIs with Android 10 fallback.
 - Guarded API 30 VPN owner UID access and provided an Android 10 fallback.
+- Declared `POST_NOTIFICATIONS` in the app manifest; SetupScreen requests it on Android 13+ and the manifest declaration is required for the runtime grant flow.
 - Updated README and CHANGELOG for Android 10 support.
 - Added GitHub Actions CI for unit-test tasks, lint, Debug and Release assembly, and Debug APK artifact upload.
 - Added `.github/copilot-instructions.md` with review expectations and compatibility audit checklist.
@@ -36,13 +37,15 @@ Subsequent policy/test commits:
 - `5122e78` — add Android 10/11 policy tests
 - `316c65a` — wire existing access-method logic to the policy
 - `9c1e983` — fix ignore rules so tests are included
+- `17d270f` — declare POST_NOTIFICATIONS for Android 13+ runtime permission flow
 
 Always query the current branch head before making further changes; this list is a handoff snapshot, not a substitute for live GitHub state.
 
 ## CI status at handoff
 - Earlier run `50325881551` completed successfully for commit `6ffbd04`.
-- Latest known run: https://github.com/pastimess/Jiumi/actions/runs/50329622471
-- At last observation, repository-check step had passed, but the complete Gradle/test/lint/Debug/Release result had not yet been confirmed. Recheck this run and the latest run for the current branch before claiming success.
+- Run `50329529703` failed at the repository-contract step because the test file was still matched by the ignore rules on the earlier `316c65a` merge ref. This predates the `9c1e983` ignore-rule fix and must not be misreported as a current failure.
+- On commit `a15b0f8`, the repository-contract step passed; Gradle unit tests, lint, Debug and Release assembly were still running when last checked.
+- The notification-permission fix is commit `17d270f`; its push CI run `50331726604` was queued when last checked. Query the current branch head and newest push/PR runs before claiming a result.
 - Earlier test tasks reported `NO-SOURCE`; newly added tests must be confirmed as actually discovered and executed, not merely as successful Gradle task names.
 
 ## Copilot status
