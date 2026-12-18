@@ -239,7 +239,10 @@ fun SetupScreen(
                 Text(stringResource(R.string.setup_method_note), style = MaterialTheme.typography.bodySmall, color = Ink.secondary,
                     modifier = Modifier.padding(top = 2.dp))
                 Column(Modifier.padding(top = 16.dp).selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    com.ybblab.jiumi.access.AccessMethod.entries.forEach { m ->
+                    com.ybblab.jiumi.access.AccessMethod.entries
+                        .filter { Build.VERSION.SDK_INT >= Build.VERSION_CODES.R ||
+                            it != com.ybblab.jiumi.access.AccessMethod.WIRELESS }
+                        .forEach { m ->
                         MethodCard(m, selected = m == method) {
                             opened = null
                             controller.selectAccess(m)
@@ -388,7 +391,8 @@ private fun MethodCard(method: com.ybblab.jiumi.access.AccessMethod, selected: B
         icon = icon,
         selected = selected,
         onSelect = onSelect,
-        badge = if (method == com.ybblab.jiumi.access.AccessMethod.WIRELESS) {
+        badge = if (method == if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R)
+            com.ybblab.jiumi.access.AccessMethod.NETWORK else com.ybblab.jiumi.access.AccessMethod.WIRELESS) {
             // Wireless debugging needs nothing else installed, so it is the one to suggest.
             {
                 Text(
@@ -409,7 +413,10 @@ private fun MethodComparison(onClose: () -> Unit) {
         title = { Text(stringResource(R.string.setup_method_compare), style = MaterialTheme.typography.titleLarge) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                com.ybblab.jiumi.access.AccessMethod.entries.forEach { m ->
+                com.ybblab.jiumi.access.AccessMethod.entries
+                    .filter { Build.VERSION.SDK_INT >= Build.VERSION_CODES.R ||
+                        it != com.ybblab.jiumi.access.AccessMethod.WIRELESS }
+                    .forEach { m ->
                     Column {
                         Text(accessName(m), style = MaterialTheme.typography.titleMedium, color = Ink.primary)
                         Text(accessDescription(m), style = MaterialTheme.typography.bodySmall, color = Ink.secondary,
