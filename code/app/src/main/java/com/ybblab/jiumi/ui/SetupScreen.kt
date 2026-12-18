@@ -391,9 +391,9 @@ private fun MethodCard(method: com.ybblab.jiumi.access.AccessMethod, selected: B
         icon = icon,
         selected = selected,
         onSelect = onSelect,
-        badge = if (method == if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R)
-            com.ybblab.jiumi.access.AccessMethod.NETWORK else com.ybblab.jiumi.access.AccessMethod.WIRELESS) {
-            // Wireless debugging needs nothing else installed, so it is the one to suggest.
+        badge = if (method == (if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R)
+            com.ybblab.jiumi.access.AccessMethod.NETWORK else com.ybblab.jiumi.access.AccessMethod.WIRELESS)) {
+            // Suggest the no-extra-app method available on this Android version.
             {
                 Text(
                     stringResource(R.string.setup_recommended), style = MaterialTheme.typography.labelMedium, color = Ink.secondary,
