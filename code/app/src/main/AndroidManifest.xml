@@ -9,6 +9,8 @@
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"
         tools:ignore="ProtectedPermissions" />
     <!-- The persistent notification while a monitoring session runs. -->
+    <!-- Android 13+ requires this declaration before the runtime notification permission can be requested. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- An open monitoring session is picked up again after the phone restarts. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />

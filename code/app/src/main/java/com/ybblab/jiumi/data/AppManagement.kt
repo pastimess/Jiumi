@@ -8,6 +8,7 @@ import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
+import android.os.Build
 import android.provider.Settings
 import android.provider.Telephony
 import android.telecom.TelecomManager
@@ -283,7 +284,12 @@ class PackageFactsSource(private val context: Context) {
         if (existing != null && existing.firstInstallTime == info.firstInstallTime && existing.lastUpdateTime == info.lastUpdateTime) {
             return existing.installer
         }
-        val resolved = runCatching { pm.getInstallSourceInfo(pkg).installingPackageName }.getOrNull()
+        @Suppress("DEPRECATION")
+        val resolved = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            runCatching { pm.getInstallSourceInfo(pkg).installingPackageName }.getOrNull()
+        } else {
+            runCatching { pm.getInstallerPackageName(pkg) }.getOrNull()
+        }
         installerCache[pkg] = CachedInstaller(info.firstInstallTime, info.lastUpdateTime, resolved)
         return resolved
     }

@@ -10,7 +10,7 @@ android {
     namespace = "com.ybblab.jiumi.probe"
     compileSdk = 35
     defaultConfig {
-        minSdk = 30
+        minSdk = 29
         consumerProguardFiles("consumer-rules.pro")
     }
     buildFeatures { aidl = true }

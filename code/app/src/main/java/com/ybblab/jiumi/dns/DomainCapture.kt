@@ -52,7 +52,13 @@ class DomainCapture(private val context: Context) {
                     .removeCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN).build(),
                 object : ConnectivityManager.NetworkCallback() {
                     override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
-                        if (caps.ownerUid == android.os.Process.myUid()) return
+                        // getOwnerUid was added in API 30. On Android 10 the system permits
+                        // only one active VPN, so our own running service is the only VPN to ignore.
+                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+                            if (caps.ownerUid == android.os.Process.myUid()) return
+                        } else if (DomainVpnService.running.value) {
+                            return
+                        }
                         others += network
                         _vpnPresent.value = true
                         // Taken over just now: the VPN that replaced this one is the reason.

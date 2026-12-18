@@ -4,6 +4,7 @@
 package com.ybblab.jiumi.access
 
 import android.content.Context
+import android.os.Build
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,7 +27,7 @@ internal data class RootCommandResult(val exitCode: Int, val output: String)
 class Access(context: Context) {
     private val prefs = context.getSharedPreferences("jiumi_settings", Context.MODE_PRIVATE)
     private val _method = MutableStateFlow(
-        AccessMethod.entries.firstOrNull { it.name == prefs.getString(KEY_METHOD, null) } ?: AccessMethod.WIRELESS
+        AccessMethodPolicy.default(Build.VERSION.SDK_INT, prefs.getString(KEY_METHOD, null))
     )
     val method: StateFlow<AccessMethod> = _method.asStateFlow()
     val root = RootShell(context)
@@ -43,8 +44,11 @@ class Access(context: Context) {
     }
 
     fun select(method: AccessMethod) {
-        prefs.edit().putString(KEY_METHOD, method.name).apply()
-        _method.value = method
+        // Wireless debugging pairing was introduced in Android 11. Android 10 uses the
+        // classic network ADB listener instead; never persist an unusable method there.
+        val supported = AccessMethodPolicy.sanitize(Build.VERSION.SDK_INT, method)
+        prefs.edit().putString(KEY_METHOD, supported.name).apply()
+        _method.value = supported
     }
 
     private companion object {

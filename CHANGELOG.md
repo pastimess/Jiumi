@@ -4,6 +4,10 @@ Notable changes to Jiumi, newest first. The English in-app update notes come fro
 Chinese in-app notes are supplied when preparing the release.
 Versions follow [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+- Added Android 10 (API 29) as the minimum supported version. Android 10 defaults to classic Network ADB; Wireless debugging pairing remains available on Android 11 and later.
+
 ## [0.9.3] - 2026-12-17
 
 - Fixed permission toggles failing or snapping back on some devices, with Root fallback support and clearer ROM restriction hints.
