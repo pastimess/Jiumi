@@ -3,6 +3,7 @@
 
 package com.ybblab.jiumi.ui
 
+import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -168,6 +169,10 @@ internal fun SettingsSectionScreen(
                 SettingsSection.CONNECTION -> {
                     val pairingFlow = state.pairingState in setOf(PairingState.DISCOVERING, PairingState.AWAITING_CODE, PairingState.PAIRING)
                     val paired = state.trust == PairingTrustState.PAIRED
+                    val availableMethods = com.ybblab.jiumi.access.AccessMethod.entries.filter {
+                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.R ||
+                            it != com.ybblab.jiumi.access.AccessMethod.WIRELESS
+                    }
                     item {
                         Card {
                             ListRow(stringResource(R.string.settings_manage_identity), leading = { IconTile(JiumiIcons.Shield) }) {
@@ -180,17 +185,17 @@ internal fun SettingsSectionScreen(
                     item {
                         // The requirements of the selected way follow beneath.
                         Segmented(
-                            com.ybblab.jiumi.access.AccessMethod.entries.map { method ->
+                            availableMethods.map { method ->
                                 when (method) {
                                     com.ybblab.jiumi.access.AccessMethod.WIRELESS -> stringResource(R.string.connection_wireless_short)
                                     com.ybblab.jiumi.access.AccessMethod.NETWORK -> stringResource(R.string.connection_network_short)
                                     else -> accessName(method)
                                 }
                             },
-                            selected = selectedMethod.ordinal,
-                            onSelect = { controller.selectAccess(com.ybblab.jiumi.access.AccessMethod.entries[it]) },
+                            selected = availableMethods.indexOf(selectedMethod).coerceAtLeast(0),
+                            onSelect = { controller.selectAccess(availableMethods[it]) },
                             modifier = Modifier.fillMaxWidth(1f),
-                            activeOption = state.method.ordinal
+                            activeOption = availableMethods.indexOf(state.method).coerceAtLeast(0)
                         )
                         GroupFooter(stringResource(R.string.access_pick_one))
                         Spacer(Modifier.height(12.dp))
