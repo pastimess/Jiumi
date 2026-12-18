@@ -27,13 +27,7 @@ internal data class RootCommandResult(val exitCode: Int, val output: String)
 class Access(context: Context) {
     private val prefs = context.getSharedPreferences("jiumi_settings", Context.MODE_PRIVATE)
     private val _method = MutableStateFlow(
-        (AccessMethod.entries.firstOrNull { it.name == prefs.getString(KEY_METHOD, null) }
-            ?: if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) AccessMethod.WIRELESS else AccessMethod.NETWORK)
-            .let { selected ->
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R && selected == AccessMethod.WIRELESS) {
-                    AccessMethod.NETWORK
-                } else selected
-            }
+        AccessMethodPolicy.default(Build.VERSION.SDK_INT, prefs.getString(KEY_METHOD, null))
     )
     val method: StateFlow<AccessMethod> = _method.asStateFlow()
     val root = RootShell(context)
@@ -52,9 +46,7 @@ class Access(context: Context) {
     fun select(method: AccessMethod) {
         // Wireless debugging pairing was introduced in Android 11. Android 10 uses the
         // classic network ADB listener instead; never persist an unusable method there.
-        val supported = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R && method == AccessMethod.WIRELESS) {
-            AccessMethod.NETWORK
-        } else method
+        val supported = AccessMethodPolicy.sanitize(Build.VERSION.SDK_INT, method)
         prefs.edit().putString(KEY_METHOD, supported.name).apply()
         _method.value = supported
     }
