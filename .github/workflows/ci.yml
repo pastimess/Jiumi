@@ -33,11 +33,19 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      - name: Unit tests, lint and debug build
+      - name: Unit tests, lint and APK builds
         run: >-
           ./gradlew --no-daemon
           :app:testDebugUnitTest :core:probe:testDebugUnitTest
-          :app:lintDebug :core:adb:lintDebug :app:assembleDebug
+          :app:lintDebug :core:adb:lintDebug
+          :app:assembleDebug :app:assembleRelease
+      - name: Upload Android 10 test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: jiumi-android10-debug-apk
+          path: code/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
       - uses: actions/setup-node@v4
         if: hashFiles('website/package.json') != ''
         with:
